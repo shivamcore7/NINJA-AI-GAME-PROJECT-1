@@ -1,0 +1,1647 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Ninja: BHAKTI Legends 3D</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #080b16;
+    color: white;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+    touch-action: none;
+}
+
+canvas {
+    display: block;
+}
+
+#menu {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    background: radial-gradient(
+        ellipse,
+        #242448,
+        #070913
+    );
+    text-align: center;
+    padding: 20px;
+}
+
+h1 {
+    font-size: clamp(30px, 6vw, 75px);
+    color: #d6c1ff;
+    letter-spacing: 5px;
+    text-shadow: 0 0 35px #8c52ff;
+}
+
+.subtitle {
+    color: #a6afca;
+    letter-spacing: 4px;
+}
+
+button {
+    background: linear-gradient(
+        135deg, #57398c, #242641
+    );
+    color: white;
+    border: 1px solid #9b86d9;
+    border-radius: 12px;
+    padding: 15px 28px;
+    cursor: pointer;
+    font-size: 16px;
+    touch-action: none;
+}
+
+button:active {
+    transform: scale(.95);
+}
+
+#hud {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.bar {
+    width: min(230px, 40vw);
+    height: 12px;
+    background: #242638;
+    border-radius: 10px;
+    margin: 6px 0 14px;
+    overflow: hidden;
+}
+
+.fill {
+    height: 100%;
+    width: 100%;
+}
+
+#health {
+    background: #ff496d;
+}
+
+#energy {
+    background: #52ccff;
+}
+
+#stats {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    text-align: right;
+    line-height: 1.7;
+    color: #ffe0a0;
+    font-size: 14px;
+}
+
+#announcement {
+    position: fixed;
+    top: 25%;
+    width: 100%;
+    text-align: center;
+    font-size: clamp(20px, 4vw, 40px);
+    color: #eee0ff;
+    text-shadow: 0 0 20px #aa77ff;
+    pointer-events: none;
+}
+
+#powers {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+}
+
+.power {
+    width: 76px;
+    height: 72px;
+    padding: 6px;
+    font-size: 12px;
+    background: #171b30dd;
+}
+
+.power span {
+    display: block;
+    font-size: 26px;
+}
+
+#joystick {
+    display: none;
+    position: fixed;
+    bottom: 25px;
+    left: 20px;
+    width: 110px;
+    height: 110px;
+    border: 2px solid #ffffff55;
+    border-radius: 50%;
+    background: #24243c88;
+    touch-action: none;
+}
+
+#stick {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #b7a2eacc;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+#mobileJump {
+    display: none;
+    position: fixed;
+    right: 20px;
+    bottom: 150px;
+    border-radius: 50%;
+    width: 58px;
+    height: 58px;
+    padding: 0;
+}
+
+#mobileOrb {
+    display: none;
+    position: fixed;
+    right: 90px;
+    bottom: 150px;
+    border-radius: 50%;
+    width: 58px;
+    height: 58px;
+    padding: 0;
+}
+
+#instructions {
+    color: #b7bed8;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.hidden {
+    display: none !important;
+}
+
+@media (pointer: coarse), (max-width: 700px) {
+    #joystick {
+        display: block;
+    }
+
+    #mobileJump, #mobileOrb {
+        display: block;
+    }
+
+    #powers {
+        left: auto;
+        right: 15px;
+        bottom: 20px;
+        transform: none;
+        display: grid;
+        grid-template-columns: repeat(2, 60px);
+    }
+
+    .power {
+        width: 60px;
+        height: 55px;
+        font-size: 9px;
+    }
+
+    .power span {
+        font-size: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="menu">
+    <div class="subtitle">THE ECLIPSE CHRONICLES</div>
+
+    <h1>BHAKTI LEGENDS</h1>
+
+    <p>Enter the world of the elemental ninja.</p>
+
+    <button id="play">BEGIN ADVENTURE</button>
+
+    <div id="instructions">
+        WASD — Move<br>
+        Space — Jump<br>
+        J — Spirit Orb<br>
+        Q — Fire | E — Lightning<br>
+        R — Ice | F — Ascension<br>
+        Mobile — Joystick and power buttons
+    </div>
+
+    <p id="loading">Loading 3D engine...</p>
+</div>
+
+<div id="hud" class="hidden">
+    SHAKTI 
+    <div class="bar">
+        <div class="fill" id="health"></div>
+    </div>
+
+    DRIVYA SHAKTI 
+    <div class="bar">
+        <div class="fill" id="energy"></div>
+    </div>
+</div>
+
+<div id="stats"></div>
+<div id="announcement"></div>
+
+<div id="powers" class="hidden">
+    <button class="power" data-power="fire">
+        <span>🔥</span> Q FIRE
+    </button>
+
+    <button class="power" data-power="lightning">
+        <span>⚡</span> E STORM
+    </button>
+
+    <button class="power" data-power="ice">
+        <span>❄️</span> R FROST
+    </button>
+
+    <button class="power" data-power="ultimate">
+        <span>🌌</span> F ASCEND
+    </button>
+</div>
+
+<div id="joystick" class="hidden">
+    <div id="stick"></div>
+</div>
+
+<button id="mobileJump" class="hidden">↑</button>
+<button id="mobileOrb" class="hidden">💠</button>
+
+<script type="module">
+
+import * as THREE from
+"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+// =====================================
+// 3D ENGINE
+// =====================================
+
+const $ = id => document.getElementById(id);
+
+const scene = new THREE.Scene();
+
+scene.background = new THREE.Color(0x101528);
+scene.fog = new THREE.FogExp2(0x101528, 0.018);
+
+const camera = new THREE.PerspectiveCamera(
+    65,
+    innerWidth / innerHeight,
+    0.1,
+    200
+);
+
+const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    powerPreference: "high-performance"
+});
+
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(
+    Math.min(devicePixelRatio, 1.5)
+);
+
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+document.body.appendChild(renderer.domElement);
+
+const clock = new THREE.Clock();
+
+scene.add(
+    new THREE.HemisphereLight(
+        0xc6d8ff,
+        0x353047,
+        2
+    )
+);
+
+const moonlight = new THREE.DirectionalLight(
+    0xd4dcff, 2.8
+);
+
+moonlight.position.set(-15, 30, 10);
+moonlight.castShadow = true;
+
+moonlight.shadow.mapSize.set(1024, 1024);
+
+moonlight.shadow.camera.left = -35;
+moonlight.shadow.camera.right = 35;
+moonlight.shadow.camera.top = 35;
+moonlight.shadow.camera.bottom = -35;
+
+scene.add(moonlight);
+
+// =====================================
+// GAME VARIABLES
+// =====================================
+
+let playing = false;
+let level = 1;
+let score = 0;
+let crystals = 0;
+let health = 100;
+let energy = 100;
+let verticalVelocity = 0;
+let grounded = true;
+let ascension = 0;
+let orbCooldown = 0;
+
+let enemies = [];
+let effects = [];
+let orbs = [];
+
+const keys = {};
+
+const joystick = {
+    x: 0,
+    y: 0,
+    pointer: null
+};
+
+const cooldowns = {
+    fire: 0,
+    lightning: 0,
+    ice: 0,
+    ultimate: 0
+};
+
+const realms = [
+    "Bamboo Forest",
+    "Moonlit Village",
+    "Crimson Shrine",
+    "Ember Mountain",
+    "Flame Guardian",
+    "Frozen Forest",
+    "Crystal Valley",
+    "Ice Temple",
+    "Winter Palace",
+    "Frost Guardian",
+    "Thunder Mountain",
+    "Cloud Kingdom",
+    "Storm Sanctuary",
+    "Lightning Citadel",
+    "Storm Guardian",
+    "Shadow Forest",
+    "Celestial Ruins",
+    "Eclipse Castle",
+    "Astral Realm",
+    "Eclipse Emperor"
+];
+
+const themes = [
+    0x203b32,
+    0x52342e,
+    0x27475b,
+    0x3d2b59
+];
+
+const clamp = (n, min, max) =>
+    Math.max(min, Math.min(max, n));
+
+function material(color, roughness = .7) {
+    return new THREE.MeshStandardMaterial({
+        color,
+        roughness
+    });
+}
+
+function mesh(geometry, mat, parent, x, y, z) {
+    const object = new THREE.Mesh(geometry, mat);
+
+    object.position.set(x, y, z);
+    object.castShadow = true;
+    object.receiveShadow = true;
+
+    parent.add(object);
+
+    return object;
+}
+
+// =====================================
+// WORLD ENVIRONMENT
+// =====================================
+
+const world = new THREE.Group();
+scene.add(world);
+
+const groundMaterial = material(0x203b32);
+
+const ground = mesh(
+    new THREE.PlaneGeometry(120, 120),
+    groundMaterial,
+    world,
+    0, 0, 0
+);
+
+ground.rotation.x = -Math.PI / 2;
+
+const grid = new THREE.GridHelper(
+    100, 50,
+    0x526b72,
+    0x30454b
+);
+
+grid.position.y = .015;
+world.add(grid);
+
+// Stone platforms
+
+const stone = material(0x434b60);
+
+for (let i = 0; i < 16; i++) {
+    const angle = i / 16 * Math.PI * 2;
+
+    mesh(
+        new THREE.CylinderGeometry(
+            .7, .95, .3, 8
+        ),
+        stone,
+        world,
+        Math.cos(angle) * 20,
+        .15,
+        Math.sin(angle) * 20
+    );
+}
+
+// Bamboo forest
+
+const bambooMaterial = material(0x39795d);
+const leafMaterial = material(0x244f45);
+
+for (let i = 0; i < 45; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const radius = 24 + Math.random() * 15;
+    const height = 4 + Math.random() * 5;
+
+    const tree = new THREE.Group();
+
+    tree.position.set(
+        Math.cos(angle) * radius,
+        0,
+        Math.sin(angle) * radius
+    );
+
+    world.add(tree);
+
+    mesh(
+        new THREE.CylinderGeometry(
+            .12, .18, height, 6
+        ),
+        bambooMaterial,
+        tree,
+        0, height / 2, 0
+    );
+
+    for (let j = 0; j < 3; j++) {
+        const leaves = mesh(
+            new THREE.ConeGeometry(
+                1.3, 2, 5
+            ),
+            leafMaterial,
+            tree,
+            0,
+            height - j * .8,
+            0
+        );
+
+        leaves.rotation.z = .2 * j;
+    }
+}
+
+// Japanese-style shrine gates
+
+function createGate(x, z, rotation) {
+    const gate = new THREE.Group();
+
+    gate.position.set(x, 0, z);
+    gate.rotation.y = rotation;
+
+    world.add(gate);
+
+    const red = material(0x9e353c);
+    const roof = material(0x202638);
+
+    for (const side of [-1, 1]) {
+        mesh(
+            new THREE.BoxGeometry(.45, 5, .45),
+            red,
+            gate,
+            side * 2, 2.5, 0
+        );
+    }
+
+    mesh(
+        new THREE.BoxGeometry(5.4, .35, .5),
+        red,
+        gate,
+        0, 3.9, 0
+    );
+
+    mesh(
+        new THREE.BoxGeometry(6, .4, .9),
+        roof,
+        gate,
+        0, 5.1, 0
+    );
+}
+
+createGate(0, -22, 0);
+createGate(22, 0, Math.PI / 2);
+createGate(-22, 0, Math.PI / 2);
+
+// Glowing lanterns
+
+for (let i = 0; i < 12; i++) {
+    const angle = i / 12 * Math.PI * 2;
+
+    const x = Math.cos(angle) * 19;
+    const z = Math.sin(angle) * 19;
+
+    mesh(
+        new THREE.BoxGeometry(.3, 1.5, .3),
+        stone,
+        world,
+        x, .75, z
+    );
+
+    mesh(
+        new THREE.BoxGeometry(.65, .65, .65),
+        new THREE.MeshStandardMaterial({
+            color: 0xffb66b,
+            emissive: 0xff8833,
+            emissiveIntensity: 1.8
+        }),
+        world,
+        x, 1.8, z
+    );
+}
+
+// =====================================
+// HUMANOID NINJA CHARACTER
+// =====================================
+
+function createNinja(color = 0xb58aff) {
+    const root = new THREE.Group();
+
+    const black = material(0x10131e);
+    const armor = material(0x252c3b);
+    const accent = material(color);
+    const face = material(0xcbb09a);
+
+    const torso = new THREE.Group();
+
+    torso.position.y = 1.65;
+    root.add(torso);
+
+    // Chest and waist
+
+    mesh(
+        new THREE.CylinderGeometry(
+            .43, .31, .7, 10
+        ),
+        black,
+        torso,
+        0, 0, 0
+    );
+
+    mesh(
+        new THREE.BoxGeometry(.67, .38, .34),
+        armor,
+        torso,
+        0, .08, .16
+    );
+
+    mesh(
+        new THREE.CylinderGeometry(
+            .34, .34, .15, 10
+        ),
+        accent,
+        torso,
+        0, -.35, 0
+    );
+
+    // Hood and face
+
+    const head = new THREE.Group();
+
+    head.position.y = 2.32;
+    root.add(head);
+
+    mesh(
+        new THREE.SphereGeometry(.33, 20, 16),
+        black,
+        head,
+        0, 0, 0
+    );
+
+    mesh(
+        new THREE.BoxGeometry(.43, .15, .12),
+        face,
+        head,
+        0, .03, .275
+    );
+
+    mesh(
+        new THREE.BoxGeometry(.45, .17, .15),
+        black,
+        head,
+        0, -.11, .25
+    );
+
+    const eyes = new THREE.MeshStandardMaterial({
+        color,
+        emissive: color,
+        emissiveIntensity: 2
+    });
+
+    for (const side of [-1, 1]) {
+        mesh(
+            new THREE.BoxGeometry(.09, .045, .03),
+            eyes,
+            head,
+            side * .11, .045, .35
+        );
+    }
+
+    mesh(
+        new THREE.BoxGeometry(.62, .075, .56),
+        accent,
+        head,
+        0, .19, 0
+    );
+
+    // Flowing scarf
+
+    const scarf = mesh(
+        new THREE.BoxGeometry(.17, .06, .85),
+        accent,
+        head,
+        -.15, .13, -.48
+    );
+
+    // Articulated arms
+
+    function arm(side) {
+        const pivot = new THREE.Group();
+
+        pivot.position.set(
+            side * .48, 1.95, 0
+        );
+
+        root.add(pivot);
+
+        mesh(
+            new THREE.SphereGeometry(.19, 12, 10),
+            armor,
+            pivot,
+            0, 0, 0
+        );
+
+        mesh(
+            new THREE.CylinderGeometry(
+                .13, .11, .43, 8
+            ),
+            black,
+            pivot,
+            0, -.23, 0
+        );
+
+        mesh(
+            new THREE.CylinderGeometry(
+                .12, .1, .36, 8
+            ),
+            armor,
+            pivot,
+            0, -.58, 0
+        );
+
+        mesh(
+            new THREE.SphereGeometry(.12, 12, 10),
+            black,
+            pivot,
+            0, -.79, 0
+        );
+
+        return pivot;
+    }
+
+    // Articulated legs
+
+    function leg(side) {
+        const pivot = new THREE.Group();
+
+        pivot.position.set(
+            side * .19, 1.22, 0
+        );
+
+        root.add(pivot);
+
+        mesh(
+            new THREE.CylinderGeometry(
+                .17, .13, .56, 10
+            ),
+            black,
+            pivot,
+            0, -.28, 0
+        );
+
+        mesh(
+            new THREE.CylinderGeometry(
+                .13, .11, .48, 10
+            ),
+            armor,
+            pivot,
+            0, -.77, 0
+        );
+
+        mesh(
+            new THREE.BoxGeometry(
+                .27, .18, .42
+            ),
+            black,
+            pivot,
+            0, -1.08, .09
+        );
+
+        return pivot;
+    }
+
+    const leftArm = arm(-1);
+    const rightArm = arm(1);
+    const leftLeg = leg(-1);
+    const rightLeg = leg(1);
+
+    root.userData = {
+        torso,
+        head,
+        scarf,
+        leftArm,
+        rightArm,
+        leftLeg,
+        rightLeg
+    };
+
+    return root;
+}
+
+const ninja = createNinja(0xb58aff);
+
+scene.add(ninja);
+
+function animateNinja(time, moving) {
+    const parts = ninja.userData;
+
+    const swing = moving
+        ? Math.sin(time * 12) * .75
+        : 0;
+
+    parts.leftLeg.rotation.x = swing;
+    parts.rightLeg.rotation.x = -swing;
+
+    parts.leftArm.rotation.x = -swing * .8;
+    parts.rightArm.rotation.x = swing * .8;
+
+    parts.scarf.rotation.x =
+        Math.sin(time * 8) * .2;
+
+    parts.torso.position.y =
+        1.65 + Math.sin(time * 3) * .025;
+
+    if (!grounded) {
+        parts.leftLeg.rotation.x = -.35;
+        parts.rightLeg.rotation.x = .45;
+        parts.leftArm.rotation.x = -.65;
+        parts.rightArm.rotation.x = -.65;
+    }
+}
+
+// =====================================
+// FANTASY GUARDIANS
+// =====================================
+
+function spawnGuardian(boss = false) {
+    const guardian = createNinja(
+        boss ? 0xffb64c : 0xff5577
+    );
+
+    const angle = Math.random() * Math.PI * 2;
+    const radius = 12 + Math.random() * 7;
+
+    guardian.position.set(
+        Math.cos(angle) * radius,
+        0,
+        Math.sin(angle) * radius
+    );
+
+    if (boss) {
+        guardian.scale.setScalar(1.8);
+    }
+
+    scene.add(guardian);
+
+    enemies.push({
+        mesh: guardian,
+        hp: boss
+            ? 250 + level * 20
+            : 30 + level * 5,
+        speed: boss
+            ? 1.3
+            : 1.5 + level * .07,
+        boss,
+        frozen: 0,
+        timer: 0
+    });
+}
+
+function loadLevel() {
+    enemies.forEach(e => scene.remove(e.mesh));
+    orbs.forEach(o => scene.remove(o.mesh));
+    effects.forEach(e => scene.remove(e.mesh));
+
+    enemies = [];
+    orbs = [];
+    effects = [];
+
+    groundMaterial.color.setHex(
+        themes[Math.min(
+            3, Math.floor((level - 1) / 5)
+        )]
+    );
+
+    ninja.position.set(0, 0, 0);
+
+    verticalVelocity = 0;
+    grounded = true;
+
+    health = Math.min(100, health + 25);
+    energy = 100;
+
+    for (
+        let i = 0;
+        i < Math.min(16, 3 + level);
+        i++
+    ) {
+        spawnGuardian();
+    }
+
+    if (level % 5 === 0) {
+        spawnGuardian(true);
+    }
+
+    announce(
+        "REALM " + level + " — " +
+        realms[level - 1]
+    );
+}
+
+let announcementTimer;
+
+function announce(message) {
+    clearTimeout(announcementTimer);
+
+    $("announcement").textContent = message;
+
+    announcementTimer = setTimeout(() => {
+        $("announcement").textContent = "";
+    }, 3000);
+}
+
+// =====================================
+// ELEMENTAL VISUAL EFFECTS
+// =====================================
+
+function magicRing(position, color, size) {
+    const geometry = new THREE.TorusGeometry(
+        1, .045, 8, 64
+    );
+
+    const mat = new THREE.MeshBasicMaterial({
+        color,
+        transparent: true,
+        opacity: 1
+    });
+
+    const ring = new THREE.Mesh(
+        geometry, mat
+    );
+
+    ring.position.copy(position);
+    ring.position.y = .2;
+    ring.rotation.x = Math.PI / 2;
+
+    scene.add(ring);
+
+    effects.push({
+        mesh: ring,
+        life: .8,
+        duration: .8,
+        size
+    });
+}
+
+function magicParticles(position, color) {
+    for (let i = 0; i < 18; i++) {
+        const particle = new THREE.Mesh(
+            new THREE.SphereGeometry(.08, 6, 6),
+            new THREE.MeshBasicMaterial({color})
+        );
+
+        particle.position.copy(position);
+        particle.position.y += 1;
+
+        scene.add(particle);
+
+        effects.push({
+            mesh: particle,
+            life: .7,
+            duration: .7,
+            velocity: new THREE.Vector3(
+                (Math.random() - .5) * 8,
+                Math.random() * 5,
+                (Math.random() - .5) * 8
+            )
+        });
+    }
+}
+
+function restoreGuardian(enemy, amount) {
+    if (enemy.hp <= 0) return;
+
+    enemy.hp -= amount;
+
+    magicParticles(
+        enemy.mesh.position,
+        0xb9aaff
+    );
+
+    if (enemy.hp <= 0) {
+        scene.remove(enemy.mesh);
+
+        score += enemy.boss ? 1000 : 100;
+        crystals += enemy.boss ? 100 : 10;
+    }
+}
+
+// =====================================
+// ELEMENTAL POWERS
+// =====================================
+
+const powers = {
+    fire: {
+        cost: 20,
+        cd: 3,
+        color: 0xff6633,
+        radius: 6,
+        power: 45
+    },
+
+    lightning: {
+        cost: 25,
+        cd: 4,
+        color: 0xcc99ff,
+        radius: 10,
+        power: 40
+    },
+
+    ice: {
+        cost: 25,
+        cd: 6,
+        color: 0x66eaff,
+        radius: 8,
+        power: 25
+    },
+
+    ultimate: {
+        cost: 65,
+        cd: 20,
+        color: 0xffe8a3,
+        radius: 35,
+        power: 80
+    }
+};
+
+function cast(name) {
+    if (!playing) return;
+
+    const ability = powers[name];
+
+    if (!ability) return;
+    if (cooldowns[name] > 0) return;
+    if (energy < ability.cost) return;
+
+    energy -= ability.cost;
+    cooldowns[name] = ability.cd;
+
+    magicRing(
+        ninja.position,
+        ability.color,
+        ability.radius
+    );
+
+    magicParticles(
+        ninja.position,
+        ability.color
+    );
+
+    if (name === "ultimate") {
+        ascension = 10;
+
+        announce("CELESTIAL ASCENSION");
+    }
+
+    enemies.forEach(enemy => {
+        if (
+            enemy.mesh.position.distanceTo(
+                ninja.position
+            ) <= ability.radius
+        ) {
+            restoreGuardian(
+                enemy,
+                ability.power *
+                (ascension > 0 ? 1.5 : 1)
+            );
+
+            if (name === "ice") {
+                enemy.frozen = 4;
+            }
+        }
+    });
+}
+
+function shootOrb() {
+    if (!playing || orbCooldown > 0) return;
+
+    orbCooldown = .3;
+
+    let target = null;
+    let closest = Infinity;
+
+    enemies.forEach(enemy => {
+        if (enemy.hp <= 0) return;
+
+        const d = ninja.position.distanceTo(
+            enemy.mesh.position
+        );
+
+        if (d < closest) {
+            closest = d;
+            target = enemy;
+        }
+    });
+
+    if (!target) return;
+
+    const orb = new THREE.Mesh(
+        new THREE.SphereGeometry(.17, 12, 12),
+        new THREE.MeshBasicMaterial({
+            color: 0x99ddff
+        })
+    );
+
+    orb.position.copy(ninja.position);
+    orb.position.y += 1.5;
+
+    const destination =
+        target.mesh.position.clone();
+
+    destination.y += 1.4;
+
+    const direction = destination
+        .sub(orb.position)
+        .normalize();
+
+    scene.add(orb);
+
+    orbs.push({
+        mesh: orb,
+        velocity: direction.multiplyScalar(18),
+        life: 2
+    });
+}
+
+// =====================================
+// PC CONTROLS
+// =====================================
+
+function jump() {
+    if (playing && grounded) {
+        verticalVelocity = 8;
+        grounded = false;
+    }
+}
+
+window.addEventListener("keydown", e => {
+    keys[e.code] = true;
+
+    if (e.code === "Space") {
+        e.preventDefault();
+    }
+
+    if (e.repeat) return;
+
+    if (e.code === "Space") jump();
+    if (e.code === "KeyQ") cast("fire");
+    if (e.code === "KeyE") cast("lightning");
+    if (e.code === "KeyR") cast("ice");
+    if (e.code === "KeyF") cast("ultimate");
+    if (e.code === "KeyJ") shootOrb();
+});
+
+window.addEventListener("keyup", e => {
+    keys[e.code] = false;
+});
+
+window.addEventListener("blur", () => {
+    Object.keys(keys).forEach(k => {
+        keys[k] = false;
+    });
+
+    joystick.x = 0;
+    joystick.y = 0;
+});
+
+// =====================================
+// MOBILE CONTROLS
+// =====================================
+
+const joystickElement = $("joystick");
+
+function moveJoystick(e) {
+    const rect =
+        joystickElement.getBoundingClientRect();
+
+    let x = e.clientX - rect.left - rect.width / 2;
+    let y = e.clientY - rect.top - rect.height / 2;
+
+    const limit = 35;
+    const distance = Math.hypot(x, y);
+
+    if (distance > limit) {
+        x = x / distance * limit;
+        y = y / distance * limit;
+    }
+
+    joystick.x = x / limit;
+    joystick.y = y / limit;
+
+    $("stick").style.transform =
+        `translate(calc(-50% + ${x}px),
+                   calc(-50% + ${y}px))`;
+}
+
+joystickElement.addEventListener(
+    "pointerdown", e => {
+        if (joystick.pointer !== null) return;
+
+        joystick.pointer = e.pointerId;
+
+        joystickElement.setPointerCapture(
+            e.pointerId
+        );
+
+        moveJoystick(e);
+    }
+);
+
+joystickElement.addEventListener(
+    "pointermove", e => {
+        if (e.pointerId === joystick.pointer) {
+            moveJoystick(e);
+        }
+    }
+);
+
+function resetJoystick(e) {
+    if (e.pointerId !== joystick.pointer) return;
+
+    joystick.pointer = null;
+    joystick.x = 0;
+    joystick.y = 0;
+
+    $("stick").style.transform =
+        "translate(-50%, -50%)";
+}
+
+[
+    "pointerup",
+    "pointercancel",
+    "lostpointercapture"
+].forEach(event => {
+    joystickElement.addEventListener(
+        event, resetJoystick
+    );
+});
+
+$("mobileJump").addEventListener(
+    "pointerdown", jump
+);
+
+$("mobileOrb").addEventListener(
+    "pointerdown", shootOrb
+);
+
+document.querySelectorAll("[data-power]")
+.forEach(button => {
+    button.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        cast(button.dataset.power);
+    });
+});
+
+// =====================================
+// GAME UPDATE
+// =====================================
+
+function update(dt, time) {
+    if (!playing) return;
+
+    let x = joystick.x;
+    let z = joystick.y;
+
+    if (keys.KeyA || keys.ArrowLeft) x--;
+    if (keys.KeyD || keys.ArrowRight) x++;
+    if (keys.KeyW || keys.ArrowUp) z--;
+    if (keys.KeyS || keys.ArrowDown) z++;
+
+    const magnitude = Math.hypot(x, z);
+    const moving = magnitude > .05;
+
+    if (moving) {
+        const speed = ascension > 0 ? 9 : 6;
+
+        ninja.position.x +=
+            x / Math.max(1, magnitude) *
+            speed * dt;
+
+        ninja.position.z +=
+            z / Math.max(1, magnitude) *
+            speed * dt;
+
+        const angle = Math.atan2(x, z);
+
+        const difference = Math.atan2(
+            Math.sin(angle - ninja.rotation.y),
+            Math.cos(angle - ninja.rotation.y)
+        );
+
+        ninja.rotation.y +=
+            difference * Math.min(1, dt * 12);
+    }
+
+    ninja.position.x = clamp(
+        ninja.position.x, -21, 21
+    );
+
+    ninja.position.z = clamp(
+        ninja.position.z, -21, 21
+    );
+
+    if (!grounded) {
+        verticalVelocity -= 19 * dt;
+
+        ninja.position.y +=
+            verticalVelocity * dt;
+
+        if (ninja.position.y <= 0) {
+            ninja.position.y = 0;
+            grounded = true;
+            verticalVelocity = 0;
+        }
+    }
+
+    animateNinja(time, moving);
+
+    energy = Math.min(100, energy + dt * 10);
+    ascension = Math.max(0, ascension - dt);
+
+    orbCooldown = Math.max(
+        0, orbCooldown - dt
+    );
+
+    if (keys.KeyJ) shootOrb();
+
+    Object.keys(cooldowns).forEach(name => {
+        cooldowns[name] = Math.max(
+            0,
+            cooldowns[name] - dt
+        );
+    });
+
+    // Guardian movement
+
+    enemies.forEach(enemy => {
+        if (enemy.hp <= 0) return;
+
+        enemy.frozen = Math.max(
+            0, enemy.frozen - dt
+        );
+
+        if (enemy.frozen > 0) return;
+
+        const direction = ninja.position
+            .clone()
+            .sub(enemy.mesh.position);
+
+        direction.y = 0;
+
+        const distance = direction.length();
+
+        if (distance > 1.5) {
+            direction.normalize();
+
+            enemy.mesh.position.addScaledVector(
+                direction,
+                enemy.speed * dt
+            );
+
+            enemy.mesh.rotation.y = Math.atan2(
+                direction.x,
+                direction.z
+            );
+
+            const parts = enemy.mesh.userData;
+            const swing = Math.sin(time * 8) * .5;
+
+            parts.leftLeg.rotation.x = swing;
+            parts.rightLeg.rotation.x = -swing;
+            parts.leftArm.rotation.x = -swing;
+            parts.rightArm.rotation.x = swing;
+        }
+
+        enemy.timer -= dt;
+
+        if (
+            distance < 1.8 &&
+            ninja.position.y < 1 &&
+            enemy.timer <= 0
+        ) {
+            health -= enemy.boss ? 12 : 4;
+            enemy.timer = 1.5;
+
+            magicRing(
+                ninja.position,
+                0xff5577,
+                1.8
+            );
+        }
+    });
+
+    // Spirit orbs
+
+    orbs.forEach(orb => {
+        orb.life -= dt;
+
+        orb.mesh.position.addScaledVector(
+            orb.velocity, dt
+        );
+
+        enemies.forEach(enemy => {
+            if (enemy.hp <= 0 || orb.life <= 0) {
+                return;
+            }
+
+            const target =
+                enemy.mesh.position.clone();
+
+            target.y += 1.4;
+
+            if (
+                orb.mesh.position.distanceTo(
+                    target
+                ) < (enemy.boss ? 1.2 : .8)
+            ) {
+                restoreGuardian(
+                    enemy,
+                    ascension > 0 ? 35 : 20
+                );
+
+                orb.life = 0;
+            }
+        });
+
+        if (orb.life <= 0) {
+            scene.remove(orb.mesh);
+            orb.mesh.geometry.dispose();
+            orb.mesh.material.dispose();
+        }
+    });
+
+    orbs = orbs.filter(o => o.life > 0);
+
+    // Magical animations
+
+    effects.forEach(effect => {
+        effect.life -= dt;
+
+        if (effect.velocity) {
+            effect.mesh.position.addScaledVector(
+                effect.velocity, dt
+            );
+        } else {
+            const progress =
+                1 - effect.life / effect.duration;
+
+            effect.mesh.scale.setScalar(
+                1 + progress * effect.size
+            );
+
+            effect.mesh.material.opacity =
+                Math.max(0, effect.life);
+        }
+
+        if (effect.life <= 0) {
+            scene.remove(effect.mesh);
+            effect.mesh.geometry.dispose();
+            effect.mesh.material.dispose();
+        }
+    });
+
+    effects = effects.filter(e => e.life > 0);
+    enemies = enemies.filter(e => e.hp > 0);
+
+    // Level progression
+
+    if (health <= 0) {
+        endGame(false);
+        return;
+    }
+
+    if (enemies.length === 0) {
+        if (level >= 20) {
+            endGame(true);
+            return;
+        }
+
+        level++;
+        score += 500;
+        loadLevel();
+    }
+
+    $("health").style.width =
+        Math.max(0, health) + "%";
+
+    $("energy").style.width = energy + "%";
+
+    $("stats").innerHTML =
+        "REALM " + level + "/20" +
+        "<br>SCORE " + score +
+        "<br>CRYSTALS " + crystals +
+        "<br>GUARDIANS " + enemies.length;
+
+    document.querySelectorAll("[data-power]")
+    .forEach(button => {
+        button.style.opacity =
+            cooldowns[button.dataset.power] > 0
+                ? ".4" : "1";
+    });
+}
+
+// =====================================
+// THIRD-PERSON CAMERA
+// =====================================
+
+function updateCamera(dt) {
+    const desired = new THREE.Vector3(
+        ninja.position.x,
+        ninja.position.y + 7,
+        ninja.position.z + 11
+    );
+
+    camera.position.lerp(
+        desired,
+        Math.min(1, dt * 5)
+    );
+
+    camera.lookAt(
+        ninja.position.x,
+        ninja.position.y + 1.2,
+        ninja.position.z
+    );
+}
+
+// =====================================
+// MENU
+// =====================================
+
+function startGame() {
+    health = 100;
+    energy = 100;
+    score = 0;
+    crystals = 0;
+    level = 1;
+    ascension = 0;
+    orbCooldown = 0;
+
+    Object.keys(cooldowns).forEach(name => {
+        cooldowns[name] = 0;
+    });
+
+    $("menu").classList.add("hidden");
+
+    [
+        "hud",
+        "powers",
+        "joystick",
+        "mobileJump",
+        "mobileOrb"
+    ].forEach(id => {
+        $(id).classList.remove("hidden");
+    });
+
+    playing = true;
+    loadLevel();
+}
+
+function endGame(victory) {
+    playing = false;
+
+    $("menu").classList.remove("hidden");
+
+    $("menu").querySelector("h1").textContent =
+        victory
+            ? "ECLIPSE MASTER"
+            : "JOURNEY ENDED";
+
+    $("loading").textContent =
+        "Score: " + score +
+        " | Realm: " + level;
+
+    $("play").textContent = "PLAY AGAIN";
+}
+
+$("play").addEventListener("click", startGame);
+
+$("loading").textContent = "3D ENGINE READY";
+
+// =====================================
+// RESPONSIVE DISPLAY
+// =====================================
+
+window.addEventListener("resize", () => {
+    camera.aspect =
+        innerWidth / innerHeight;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(
+        innerWidth,
+        innerHeight
+    );
+});
+
+// =====================================
+// MAIN LOOP
+// =====================================
+
+camera.position.set(0, 7, 11);
+
+function animate() {
+    requestAnimationFrame(animate);
+
+    const dt = Math.min(
+        clock.getDelta(),
+        .033
+    );
+
+    const time = clock.elapsedTime;
+
+    update(dt, time);
+    updateCamera(dt);
+
+    renderer.render(scene, camera);
+}
+
+animate();
+
+</script>
+</body>
+</html>
